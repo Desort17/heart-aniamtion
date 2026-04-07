@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>AI Love Heart</title>
+
+<style>
+body {
+  margin: 0;
+  overflow: hidden;
+  background: radial-gradient(circle, #200000, #000);
+  font-family: Arial;
+}
+
+#quote {
+  position: absolute;
+  top: 20px;
+  width: 100%;
+  text-align: center;
+  color: white;
+  font-size: 20px;
+}
+
+#btn {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 10px 20px;
+  background: pink;
+  border: none;
+  cursor: pointer;
+}
+</style>
+</head>
+
+<body>
+
+<div id="quote">This is for you ❤️</div>
+<button id="btn">Ask Love AI</button>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.134/build/three.min.js"></script>
+
+<script>
+// SCENE
+let scene = new THREE.Scene();
+let camera = new THREE.PerspectiveCamera(75, window.innerWidth/window.innerHeight, 0.1, 1000);
+let renderer = new THREE.WebGLRenderer({ antialias: true });
+
+renderer.setSize(window.innerWidth, window.innerHeight);
+document.body.appendChild(renderer.domElement);
+
+camera.position.z = 40;
+
+// MBTI COLORS
+const mbtiColors = {
+  INTJ: "#ff4d6d",
+  INFP: "#ff99cc",
+  ENFP: "#ffcc00",
+  INFJ: "#cc66ff"
+};
+
+let userMBTI = prompt("Enter MBTI (e.g. INTJ):");
+let selectedColor = mbtiColors[userMBTI] || "#ff4d6d";
+
+// HEART FUNCTION
+function heart(t) {
+  let x = 16 * Math.pow(Math.sin(t), 3);
+  let y = 13 * Math.cos(t) - 5 * Math.cos(2*t) - 2 * Math.cos(3*t) - Math.cos(4*t);
+  return new THREE.Vector3(x, y, 0);
+}
+
+// PARTICLES
+let count = 4000;
+let geometry = new THREE.BufferGeometry();
+
+let positions = new Float32Array(count * 3);
+let colors = new Float32Array(count * 3);
+
+for (let i = 0; i < count; i++) {
+  let t = Math.random() * Math.PI * 2;
+  let p = heart(t);
+
+  let scale = 0.5 + Math.random();
+
+  positions[i*3] = p.x * scale;
+  positions[i*3+1] = p.y * scale;
+  positions[i*3+2] = (Math.random() - 0.5) * 2;
+
+  let color = new THREE.Color(selectedColor);
+
+  colors[i*3] = color.r;
+  colors[i*3+1] = color.g;
+  colors[i*3+2] = color.b;
+}
+
+geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+geometry.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+
+let material = new THREE.PointsMaterial({
+  size: 0.5,
+  vertexColors: true,
+  blending: THREE.AdditiveBlending,
+  transparent: true
+});
+
+let points = new THREE.Points(geometry, material);
+scene.add(points);
+
+// ANIMATION
+function animate() {
+  requestAnimationFrame(animate);
+
+  let time = Date.now() * 0.002;
+
+  points.rotation.y += 0.002;
+
+  let scale = 1 + Math.sin(time) * 0.05;
+  points.scale.set(scale, scale, scale);
+
+  renderer.render(scene, camera);
+}
+
+animate();
+
+// RESIZE
+window.addEventListener('resize', () => {
+  camera.aspect = window.innerWidth/window.innerHeight;
+  camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth, window.innerHeight);
+});
+
+// AI BUTTON (simple version)
+document.getElementById("btn").onclick = () => {
+  let quotes = [
+    "You are my favorite universe ❤️",
+    "In your smile, I found my home 💫",
+    "Every heartbeat whispers your name 💓",
+    "You are my forever and always 💕"
+  ];
+
+  let random = quotes[Math.floor(Math.random() * quotes.length)];
+  document.getElementById("quote").innerText = random;
+};
+</script>
+
+</body>
+</html>
